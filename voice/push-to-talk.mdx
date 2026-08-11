@@ -1,37 +1,38 @@
 ---
-title: "Using Push-to-Talk to Have a Live Voice Conversation"
+title: "Using Toggle-to-Talk to Have a Live Voice Conversation"
 sidebarTitle: "Push-to-Talk"
-description: "Learn how to use the push-to-talk button to hold a live voice conversation with Max — just like a walkie-talkie or a real phone call."
+description: "Learn how to use the toggle-to-talk button to hold a live voice conversation with Max — click once to speak, click again when you're done."
 ---
 
-Push-to-talk means exactly what it sounds like: you press and hold a button while you speak, then release it when you're done — just like using a walkie-talkie or a two-way radio. *Où est Ava ?* uses this design intentionally. Because the microphone only opens when you're actively holding the button, Max never accidentally hears background noise, picks up half-finished thoughts, or interrupts you mid-sentence. It keeps every exchange clean, intentional, and easy to follow.
+Toggle-to-talk means you click a button once to open the microphone, speak for as long as you need, then click it again to send what you said — just like switching a switch on and off. *Où est Ava ?* uses this design intentionally. Because the microphone only opens when you've activated it, Max never accidentally hears background noise, picks up half-finished thoughts, or interrupts you mid-sentence. It keeps every exchange clean, intentional, and easy to follow.
 
 ## Button states
 
-The microphone button on screen tells you exactly what the experience is doing at any moment. There are five distinct states to know:
+The microphone button on screen tells you exactly what the experience is doing at any moment. There are six distinct states to know:
 
 | State | On-screen label | What it means |
 |---|---|---|
-| **Idle** | *Maintiens pour parler* / Hold to speak | The button is ready and the microphone is off — nothing is being captured yet. |
-| **Recording** | *Je t'écoute… relâche quand tu as fini* | The microphone is live and your voice is being transcribed in real time. Speak now. |
-| **Sending** | *Message envoyé* | Your message has been captured and is being processed. Release the button if you haven't already. |
+| **Idle** | *Clique pour parler* | The button is ready and the microphone is off — nothing is being captured yet. |
+| **Opening** | *Micro en cours d'ouverture…* | The microphone is initialising. This lasts less than a second. |
+| **Recording** | *Enregistrement — clique pour envoyer* | The microphone is live and your voice is being captured. Speak now, then click again to send. |
+| **Finalising** | *Finalisation de tout ce qui a été dit…* | Your message is being processed after you clicked to stop. Wait a moment. |
 | **Max thinking** | *Max réfléchit…* | Max has received your message and is composing his response. Sit tight. |
-| **Max speaking** | *Max répond…* | Max's voice is playing. Wait until this state ends before pressing again. |
+| **Max speaking** | *Max répond…* | Max's voice is playing. Wait until this state ends before clicking again. |
 
 ## How to speak with Max
 
 <Steps>
-  <Step title="Wait for the 'Hold to speak' state">
-    The microphone button is only active when it shows the **Idle** state (*Maintiens pour parler*). If Max is still speaking or the system is processing, the button will be greyed out — pressing it early does nothing.
+  <Step title="Wait for the 'Click to speak' state">
+    The microphone button is only active when it shows the **Idle** state (*Clique pour parler*). If Max is still speaking or the system is processing, the button will be greyed out — clicking it early does nothing.
   </Step>
-  <Step title="Press and hold the microphone button">
-    On desktop, press and hold the **Space bar**. On a phone or tablet, press and hold the on-screen **microphone button**. Keep holding for the entire time you want to speak.
+  <Step title="Click the microphone button once to start">
+    On desktop, press the **Space bar** once. On a phone or tablet, tap the on-screen **microphone button** once. The button turns red and the label changes to *Enregistrement — clique pour envoyer*, confirming the microphone is live.
   </Step>
   <Step title="Speak clearly in French">
     Talk as you would in a real conversation. One idea or question per turn works best — short, focused messages help Max give you a better, more grounded response.
   </Step>
-  <Step title="Release the button when you're done">
-    Let go of the Space bar or lift your finger from the button. This signals the end of your turn and sends the recording for processing.
+  <Step title="Click the button again when you're done">
+    Press the **Space bar** again, or tap the on-screen button a second time. This signals the end of your turn and sends your message for processing.
   </Step>
   <Step title="Check the subtitle">
     Your words appear on screen as a subtitle just beneath Max's text. Glance at it to confirm the transcription looks right. If something was missed, you'll have a chance to speak again on your next turn.
@@ -44,21 +45,21 @@ The microphone button on screen tells you exactly what the experience is doing a
 ## Keyboard shortcut
 
 <Tip>
-  On a desktop computer, you can hold the **Space bar** to speak without touching the mouse at all. Press and hold to open the microphone, release to send — just like the on-screen button. This makes the conversation feel faster and more natural once you've got the rhythm.
+  On a desktop computer, you can use the **Space bar** to control the microphone without touching the mouse at all. Press Space once to start recording, press Space again to send — just like clicking the on-screen button. This makes the conversation feel faster and more natural once you've got the rhythm.
 </Tip>
 
 | Platform | How to activate |
 |---|---|
-| **Desktop** | Hold Space bar to speak, release to send |
-| **Mobile / tablet** | Press and hold the on-screen microphone button only |
+| **Desktop** | Press Space once to start, press Space again to send |
+| **Mobile / tablet** | Tap the on-screen microphone button once to start, tap again to send |
 
 ## Best practices
 
 - **Speak at a normal conversational pace.** There is no need to slow down or exaggerate your pronunciation.
-- **Keep turns short.** One to three sentences per press is ideal. Very long monologues can be harder for Max to respond to in a focused way.
-- **Try again if nothing was heard.** If you see *Je n'ai rien entendu* ("I didn't hear anything"), release the button, move to a quieter spot, and try once more.
+- **Keep turns short.** One to three sentences per turn is ideal. Very long monologues can be harder for Max to respond to in a focused way.
+- **Try again if nothing was heard.** If your message comes through empty, move to a quieter spot and try once more.
 - **Use wired headphones when possible.** A wired headset gives the cleanest microphone signal and eliminates the echo that can occur with open laptop speakers.
 
 <Note>
-  The same push-to-talk mechanic is used during role creation (Écran 4 — *À toi de jouer*). Before your first conversation with Max, you are asked to describe your fictional character out loud using the same button. The rules are identical: press and hold to speak, release when you're done.
+  The same toggle-to-talk mechanic is used during role creation (Écran 4 — *À toi de jouer*). Before your first conversation with Max, you are asked to describe your fictional character out loud using the same button. The rules are identical: click once to speak, click again when you're done. You can record in multiple short segments and the transcript builds up across takes.
 </Note>

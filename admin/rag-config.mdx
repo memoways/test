@@ -61,7 +61,7 @@ The minimum similarity score a chunk must reach to be passed to the reranker. Ra
 
 ### Retrieve K (candidate pool size)
 
-How many candidate chunks are fetched and passed to the reranker before the final results are selected. Default: **8–10**.
+How many candidate chunks are fetched and passed to the reranker before the final results are selected. Default: **8**.
 
 - Increasing this gives the reranker more material to work with, which can improve the quality of the final selection — but it adds reranking latency.
 - The minimum value is constrained to be at least as large as Top K.

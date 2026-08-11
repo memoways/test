@@ -1,49 +1,79 @@
 ---
-title: "Admin Panel Overview for Où est Ava ? — Operator Guide"
+title: "Admin Panel Overview — Où est Ava ? Operator Guide"
 sidebarTitle: "Overview"
-description: "A guided tour of every section and tab in the Où est Ava ? admin panel, from session monitoring to AI model and voice configuration."
+description: "A guided tour of every section and tab in the Où est Ava ? admin panel, from session data and Notion content to AI model and voice configuration."
 ---
 
 The admin panel at `/admin` gives operators full control over the *Où est Ava ?* experience — from AI model selection and voice provider settings to real-time session monitoring and content synchronisation. Everything you need to tune, observe, and maintain the interactive narrative lives here, organised into focused sections so you can go directly to what you need.
 
 ## Panel organisation
 
-The admin panel is divided into three main sections, each grouping related tabs. Use the section buttons at the top of the page to switch between them, then select a tab within that section.
+The admin panel is divided into six main sections, each grouping related tabs. Use the section buttons at the top of the page to switch between them, then select a tab within that section.
 
-### Experience
+### Données
 
-The **Experience** section contains the controls that shape each session's narrative flow.
+The **Données** section gives you visibility into recorded sessions and participant responses.
+
+| Tab | What you do here |
+|-----|-----------------| 
+| **Sessions** | Browse all recorded sessions, read full conversation transcripts, inspect the player's declared role, and review the Game Master post-turn timeline |
+| **Questionnaires** | Review structured questionnaire responses submitted by participants at the end of each session |
+
+### Contenu Notion
+
+The **Contenu Notion** section manages the editorial content that feeds the AI pipeline.
+
+| Tab | What you do here |
+|-----|-----------------|
+| **Sync Notion** | Pull the latest character profiles and knowledge pages from Notion into the live database |
+| **Vidéos** | Browse the catalogue of video clips available for cinematic triggers |
+| **Embeddings** | Inspect the indexed knowledge chunks stored in the RAG corpus |
+
+### Personnages
+
+The **Personnages** section is where you edit character editorial content.
+
+| Tab | What you do here |
+|-----|-----------------|
+| **Éditeur personnage** | Edit the AI instructions for each character — the fields that define their persona, backstory, speaking rules, and narrative knowledge |
+
+### Expérience
+
+The **Expérience** section contains the controls that shape each session's narrative flow.
 
 | Tab | What you do here |
 |-----|-----------------|
 | **Orchestration** | Set session duration, manage active characters, and toggle the post-session questionnaire on or off |
-| **Cinematics** | Configure the video clips that trigger automatically during the conversation — add, edit, or remove clip entries and the conditions that fire them |
+| **Réglages GM** | Configure and version the Game Master AI director — posture, priorities, handoff rules, cinematic triggers, and the draft-to-publish workflow |
+| **Réglages personnages** | Set each character's opening line, voice provider, voice ID, portrait, and readiness checklist |
+| **Cinématiques** | Configure the video clips that trigger automatically during the conversation — add, edit, or remove clip entries and the conditions that fire them |
+| **Comment ça marche** | Overview of the experience architecture for reference |
 
-### Quality
+### Qualité
 
-The **Quality** section gives you visibility into how every session and conversation turn performed.
+The **Qualité** section gives you visibility into how every session and conversation turn performed.
 
 | Tab | What you do here |
 |-----|-----------------|
-| **Sessions** | Browse all recorded sessions, read full conversation transcripts, inspect the player's declared role, and review the Game Master post-turn timeline |
+| **Latence & blocage** | See a per-turn timing breakdown for each session, with stacked-bar visualisation, a 2-second target marker, and dispersion indicators (min–max range, standard deviation) |
+| **Latences PostHog** | Review per-provider latency metrics (p50/p95 first-byte and total), success rates, HTTP error distribution, and recent error log |
+| **Laboratoire RAG** | Test the knowledge retrieval pipeline interactively — enter a query, observe the rewritten version, review ranked chunks, and check how they feed into the final prompt |
 | **Traces Max** | Inspect every conversation turn in detail — what the AI received as input (memory, RAG chunks, assembled prompt) and exactly what it generated in return |
-| **Latency** | See a per-turn timing breakdown for each session, with stacked-bar visualisation, a 2-second target marker, and dispersion indicators (min–max range, standard deviation) |
-| **RAG Lab** | Test the knowledge retrieval pipeline interactively — enter a query, observe the rewritten version, review ranked chunks, and check how they feed into the final prompt |
 
-### Advanced Technical
+### Technique avancée
 
-The **Advanced Technical** section exposes all low-level configuration for the AI pipeline.
+The **Technique avancée** section exposes all low-level configuration for the AI pipeline.
 
 | Tab | What you do here |
 |-----|-----------------|
+| **STT Config** | Configure speech recognition settings, including the Deepgram WebSocket streaming options and silence-detection threshold |
+| **RAG Config** | Manage the active knowledge retrieval profile — embedding model, reranking settings, chunk thresholds, prompt variant, and profile activation |
 | **LLM Config** | Choose the AI language model (via OpenRouter) and adjust generation parameters such as temperature and token limits |
 | **TTS Config** | Select the active voice synthesis provider (ElevenLabs, Inworld, or Hume AI Octave) and configure voice parameters |
-| **STT Config** | Configure speech recognition settings, including the Deepgram WebSocket streaming options and silence-detection threshold |
-| **RAG Config** | Manage the active knowledge retrieval profile — embedding model, reranking settings, chunk thresholds, and profile activation |
 | **Streaming Avatar Config** | Configure HeyGen or Tavus avatar output if you want the AI's responses rendered as a video avatar instead of voice-only TTS (optional) |
-| **LLM Cost** | Track token consumption and USD spend per model call, sourced from the OpenRouter generation API |
-| **Voice Usage** | Review per-provider latency metrics (p50/p95 first-byte and total), success rates, HTTP error distribution, and recent error log |
-| **Streaming Avatar Usage** | See session counts and cost estimates for avatar rendering when the streaming avatar output mode is active |
+| **Consommation LLM** | Track token consumption and USD spend per model call, sourced from the OpenRouter generation API |
+| **Consommation Voix** | Review TTS provider usage and error rates |
+| **Consommation Streaming Avatar** | See session counts and cost estimates for avatar rendering when the streaming avatar output mode is active |
 
 ## Quick-access cards
 

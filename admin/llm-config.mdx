@@ -12,7 +12,7 @@ Max's model handles every real-time voice turn. The default is **Gemini 2.5 Flas
 
 Each model card in the panel shows its performance tier (Rapide / Équilibré / Premium), indicative per-token cost, and a pros/cons summary you can expand before committing to a change. You can also type any OpenRouter model identifier directly into the custom model field and click **Appliquer** to use it.
 
-Some recent OpenAI models (GPT-5 Mini and the GPT-5.6 family) do not support temperature or Top P parameters — the system automatically omits those fields when one of those models is active, so you will not see a validation error.
+The GPT-5.6 Luna model does not support temperature or Top P parameters — the system automatically omits those fields when that model is active, so you will not see a validation error.
 
 ### Reasoning mode
 
@@ -24,7 +24,7 @@ The Game Master runs a separate model call before each of Max's turns to produce
 
 Because the Game Master's output is a structured JSON document rather than a flowing voice reply, a fast and reliable model is more important than emotional nuance. Gemini 2.5 Flash or GPT-5.6 Luna are strong choices here. Reserve heavier models (Claude Sonnet, GPT-5) for the Game Master only if you are running a quality audit and want richer narrative framing — not during live sessions.
 
-The Game Master also has its own **temperature** slider, capped at 1.0. Keep it low (0.1–0.2) to ensure the JSON output is well-formed and consistent.
+The Game Master also has its own **temperature** slider, capped at 1.0. The default is **0.3** — keep it in the 0.1–0.4 range to ensure the JSON output is well-formed and consistent.
 
 ## Response length (Max tokens)
 

@@ -66,7 +66,8 @@ When building the AI instructions for a session turn, the system can use one of 
 | Variant | Description |
 |---------|-------------|
 | `legacy` | The original stable prompt. Used as the safe default for production. |
-| `optimized_v3` | Lower token budget; faster response times. |
-| `rich_v2` | Richer narrative context with structured sections; higher token budget. |
+| `optimized_v3` | Bounded payload with structured memory and global deduplication; lower token budget for faster response times. |
+| `rich_v2` | Richer narrative context with structured sections; higher token budget that preserves more editorial detail from Notion. |
+| `compact_v1` | Reduced static prompt. Useful as a technical reference point, but less character-rich than other variants. |
 
-The active variant is selected in the **RAG Config** panel, not here. Keep `legacy` for production unless you are explicitly running a controlled experiment with a different variant. When `rich_v2` or `optimized_v3` is active, the legacy prompt stored on the character record is not read — the structured editorial fields become the sole source for the AI instructions.
+The active variant is selected in the **RAG Config** panel, not here. Keep `legacy` for production unless you are explicitly running a controlled experiment with a different variant. When `rich_v2`, `optimized_v3`, or `compact_v1` is active, the legacy prompt stored on the character record is not read — the structured editorial fields become the sole source for the AI instructions.

@@ -69,14 +69,13 @@ A text field for any additional editorial guidance that does not fit the structu
 
 ## Versioning
 
-GM configurations follow a four-stage lifecycle:
+GM configurations follow a three-stage lifecycle:
 
 ```
-draft  →  test  →  published  →  archived
+draft  →  published  →  archived
 ```
 
-- **Draft** — the only state you can edit. Create a new draft from scratch or by duplicating any existing version (including archived ones).
-- **Test** — while a version is a draft you can run a simulation in the panel itself: enter a sample participant message and a sample Max response, then compare the GM's actual output against what you expected. No session data is written during this test.
+- **Draft** — the only state you can edit. Create a new draft from scratch or by duplicating any existing version (including archived ones). While a version is in draft you can run a simulation directly in the panel: enter a sample participant message and a sample Max response, then compare the GM's actual output against what you expected. No session data is written during this test.
 - **Published** — one version is published at a time. All new sessions that start while this version is published will use it. Publishing automatically supersedes the previously published version.
 - **Archived** — a version that is no longer active. Archived versions can be restored by duplicating them into a new draft.
 

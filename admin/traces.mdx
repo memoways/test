@@ -106,7 +106,9 @@ Common error states you may encounter:
 
 **RAG timeout**: Knowledge retrieval took longer than the degraded-mode deadline (3,500 ms by default) and was skipped for this turn. Max answered from session memory only. The RAG step shows an error badge with the message `timed out after N ms`.
 
-**RAG HTTP error**: The retrieval service returned an error code. The message shows the HTTP status and the raw error text.
+**RAG HTTP error**: The retrieval service returned a non-2xx HTTP status code. The message shows the HTTP status and the raw error text.
+
+**RAG client error**: A network or client-side error prevented the retrieval request from completing (for example, a connection failure or an unexpected exception). Max answered from session memory only.
 
 **Rerank failed**: The Voyage AI reranker could not process the retrieved chunks. Cosine similarity order was used instead. The RAG step shows a yellow degraded badge and the error is shown in the step detail.
 

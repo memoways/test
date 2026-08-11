@@ -53,10 +53,11 @@ Apply a preset to configure all ElevenLabs parameters at once, then save:
 
 ## Inworld TTS
 
-Inworld provides the voice 'Alain' via a streaming NDJSON delivery pipeline. It supports two model tiers:
+Inworld provides the voice 'Alain' via a streaming NDJSON delivery pipeline. It supports three model tiers:
 
 - **inworld-tts-2** — current recommended model; supports delivery mode and language selection
 - **inworld-tts-1 (legacy)** — older model; controlled via a temperature slider rather than delivery mode
+- **inworld-tts-1-max (legacy)** — highest-quality legacy tier; also controlled via temperature
 
 **Delivery mode** (inworld-tts-2 only) controls how varied the intonation is:
 
@@ -71,6 +72,16 @@ Inworld provides the voice 'Alain' via a streaming NDJSON delivery pipeline. It 
 Hume AI Octave specialises in emotionally nuanced synthesis. You can guide the prosody by writing a plain-text **prosodic description** (for example: "voix grave, posée, légèrement inquiète, rythme lent") — Octave uses that description to shape pitch, rhythm, and emotional colouring.
 
 Choose the voice provider (Hume's public catalogue or a custom cloned voice), the audio format (MP3 for compact delivery, WAV for uncompressed, PCM for raw), and the language code (`fr` for French).
+
+## Gradium TTS
+
+Gradium offers a catalogue of 237 voices with both WebSocket streaming and REST batch delivery. The streaming mode uses raw PCM over a WebSocket connection so audio playback starts with the first chunks rather than waiting for the full response. When WebSocket streaming is unavailable or disabled, the provider falls back automatically to the REST endpoint.
+
+**Audio format:** Opus (Ogg container) is recommended for REST delivery — it is approximately six times smaller than WAV. MP3 is not supported by Gradium. Safari versions before 18.4 do not support Ogg/Opus; the client falls back to WAV automatically in those cases.
+
+**Streaming format:** PCM at 24 kHz (`pcm_24000`) is recommended for streaming — it sends half the data of the 48 kHz native rate with negligible quality loss for voice.
+
+Additional parameters available in the panel: **Temperature** (creative variability, 0–1.4), **Voice similarity** (`cfg_coef`, 1–4), **Speed** (`padding_bonus`), **Rewrite rules** (language code for pronunciation normalisation), and **Pronunciation ID** (custom dictionary).
 
 ## How to change the active provider
 
