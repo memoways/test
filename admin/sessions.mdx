@@ -1,0 +1,83 @@
+---
+title: "Monitoring Active and Past Sessions in the Admin Panel"
+sidebarTitle: "Sessions"
+description: "View, filter, and drill into every session — transcripts, player roles, Game Master post-turn evaluations, and GM fallback charts."
+---
+
+The Sessions panel shows every session that has been completed or is currently in progress. You can filter, search, and drill into any session to see the full conversation transcript, the participant's role profile, and the Game Master's post-turn analysis. Sessions are listed in reverse chronological order, with the most recent at the top.
+
+## What the sessions list shows
+
+Each row in the session list displays:
+
+- **Session ID** (shortened) or custom name, start time, and status badge (active or ended)
+- **Duration** in seconds and the current trust level
+- **End reason** — whether the session ended naturally, timed out, or was hung up
+- **Questionnaire badge** — whether a post-session questionnaire was submitted
+- **Traced badge** — a violet indicator if the session was launched with full diagnostic tracing enabled
+- **Admin note** — any note you added to the session, shown inline
+
+## Filters available
+
+Use the filter controls above the session list to narrow results:
+
+- **Date range** — last 24 hours, 7 days, 30 days, or a custom range
+- **Minimum turns** — exclude sessions with fewer than N Max turns
+- **Blocker filter** — show only sessions with at least one slow turn, or only sessions with no slow turns
+- **Period** — preset quick filters for recent windows
+
+<Tip>
+  Use the **min turns** filter to exclude very short sessions (for example, fewer than 3 turns) that were likely technical tests rather than real participant experiences. Most genuine sessions have at least 4–5 turns.
+</Tip>
+
+## Drilling into a session
+
+Click any session row to expand its detail panel on the right side.
+
+### Conversation transcript
+
+The full text of every user and Max turn, in order. Each Max turn shows:
+
+- A **GM fallback badge** if the Game Master did not return a valid response in time — the badge shows the fallback kind (timeout, llm_error, no_json), the elapsed time, and a link to the relevant config panel where you can address the root cause
+- A **blocker badge** if the pipeline latency exceeded the 2-second target for that turn
+- **Semantic labels** on user turns — themes, topics, and intentions extracted in parallel by the Game Master's label pass
+
+For user turns that contain a question-like utterance, a **Send to RAG Lab** checkbox lets you pin the question directly to the RAG Laboratory for retrieval quality testing.
+
+For Max turns in traced sessions, an **Analyse this turn** link opens the turn in the Traces panel.
+
+### GM fallback chart
+
+Above the transcript, a mini bar chart shows all Game Master fallback events across the session: each bar represents a turn's elapsed time versus the configured timeout, with exceeded bars highlighted in red. Hover any bar for the exact values and fallback kind.
+
+### Player role
+
+The role the participant created at the start of the session, shown in two forms:
+
+- **Summary for the player** — the human-readable sentence the participant saw before the conversation
+- **Summary for Max** — the version injected into Max's system prompt so Max knows who he is speaking to
+- A **JSON expandable** for the full structured role object (relationship, age, proximity level, intent)
+
+### GM post-turn log
+
+For each turn, a compact timeline card showing the Game Master's asynchronous evaluation:
+
+| Field | What it means |
+|---|---|
+| **Engagement delta** | Did the participant's engagement go up (+) or down (−) this turn? |
+| **Role usage quality** | Did Max refer to the player's role — good, poor, or absent? |
+| **Confusion detected** | Did the GM detect participant confusion signals? |
+| **End recommended** | Did the GM suggest ending the session after this turn? |
+| **Moderation flag** | Was content moderation triggered? |
+| **Next-turn guidance** | The instruction the GM passed to Max for the next turn |
+| **Topics covered** | The narrative topics discussed in this turn |
+| **Latency (ms)** | How long the GM post-turn call took — this runs asynchronously and does not block the voice response |
+
+## Session actions
+
+When you hover a session row, three quick-action buttons appear:
+
+- **Latency icon** — jump directly to the Latency panel pre-filtered to this session
+- **Rename** — give the session a human-readable name (useful for tagging test sessions by participant)
+- **Note** — add an admin comment that appears in the list
+- **Delete** — permanently remove the session and all its data

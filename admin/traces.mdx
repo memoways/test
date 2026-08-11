@@ -1,0 +1,113 @@
+---
+title: "Inspecting Max Full AI Pipeline Traces per Session Turn"
+sidebarTitle: "Traces"
+description: "Step through every turn of a traced session — RAG chunks, assembled prompt, LLM payload, TTS latency, and Game Master output, all in one view."
+---
+
+The Traces panel lets you inspect exactly what happened inside Max's AI pipeline for any conversation turn — what knowledge was retrieved, what prompt was assembled, what the AI was sent, and what it returned. Use this when Max gives an unexpected answer and you want to understand why.
+
+<Note>
+  Traces are stored asynchronously and may appear 5–10 seconds after a turn completes. If a very recent turn is missing from the trace list, wait a moment and click **Refresh** — the trace will appear once the upload is indexed. Traces from the local outbox are shown immediately with a "pending" status badge while they sync.
+</Note>
+
+## How to navigate traces
+
+<Steps>
+  <Step title="Launch a traced session">
+    Click **Launch a traced session** in the top-right corner of the Traces panel. This opens the experience in diagnostic mode. Trace collection remains active for the entire session — you do not need to do anything special during the conversation.
+  </Step>
+  <Step title="Return to the Traces panel">
+    After the session, go to **Admin → Quality → Traces Max** and click **Refresh**. Only sessions launched explicitly in diagnostic mode appear in the session selector.
+  </Step>
+  <Step title="Select a session and turn">
+    Choose the session from the left dropdown. The turn list shows each turn with a summary including latency, error badges, and the schema version. Select a turn from the second dropdown, or navigate to a specific turn from the Sessions panel using the **Analyse this turn** link.
+  </Step>
+  <Step title="Expand the sections you need">
+    The trace is organised into eight collapsible accordion sections. Each section is independent — expand only the ones relevant to your investigation. Use the **Export JSON** button to download the full materialised trace for offline comparison.
+  </Step>
+</Steps>
+
+## What a trace contains per turn
+
+### Timeline overview
+
+The timeline card at the top shows every pipeline step with its duration and status badge:
+
+| Step | What it covers |
+|---|---|
+| **Memory / summary** | Time to fetch the session summary and structured memory |
+| **RAG** | Knowledge retrieval and reranking |
+| **Prompt assembly** | Time to build the full system prompt |
+| **Max LLM** | AI response generation — request to first token |
+| **Local queue** | Time to write the trace to the local outbox before upload |
+| **GM labels (parallel)** | The Game Master's label pass — runs in parallel, does not block the voice |
+| **GM post-turn (next turn)** | The GM's post-turn evaluation — async, influences the next turn only |
+| **Causal pipeline total** | The end-to-end time for the steps that produced this turn's response |
+
+### Section 1 — Master prompt and final system prompt
+
+The full system prompt sent to the LLM, broken down into its constituent sections:
+
+- Base prompt source and character prompt provenance
+- **Prompt budget report** — each section's character count, the static limit, the total payload size, whether the context was within budget, and which sections were trimmed or omitted
+- Master prompt text
+- Character-specific rendered sections
+- Technical rules
+- Final assembled system prompt (the exact string sent to the LLM)
+
+### Section 2 — Injected conversation memory
+
+The structured memory object actually injected into this turn: user facts, Max disclosures, commitments, open threads, and topics from previous turns.
+
+### Section 3 — Game Master instructions
+
+The GM inputs that influenced this turn's response (causal), separated from the outputs that will only affect future turns:
+
+- **Causal guidance** — the GM's pre-turn instruction passed to Max for this turn
+- **Label pass** — the parallel labels applied after this turn (not causal — shown for reference)
+- **Post-turn output** — the full GM post-turn evaluation, including memory delta and next-turn guidance
+
+### Section 4 — RAG chunks and scores
+
+- The effective RAG query sent to the knowledge index
+- All retrieved candidates with their cosine similarity score, rerank score, character scope, and whether each was included in the final prompt
+- The formatted knowledge context block as it was injected into the prompt
+
+### Section 5 — Final LLM payload
+
+The exact message array sent to the model, including the upstream OpenRouter payload and the client payload received by the proxy.
+
+### Section 6 — Model, parameters, and token counts
+
+- The model and parameters requested by the application
+- The model and parameters actually transmitted to OpenRouter
+- The returned model and provider (useful when OpenRouter routes to a fallback)
+- Exact token counts returned by OpenRouter (prompt tokens, completion tokens, total)
+
+### Section 7 — Response delivered
+
+- The response source: `live` (streaming LLM response) or `fallback` (static fallback text used when the LLM failed)
+- The raw LLM output before any post-processing
+- The response text that was actually delivered to the participant and sent to TTS
+
+### Section 8 — Detailed timings
+
+The full timing object, including all measured durations and any upload metrics.
+
+## Understanding error states
+
+A coloured badge on each step indicates the outcome:
+
+- **Green (complete)** — the step succeeded within expected parameters
+- **Yellow (degraded)** — the step completed but with a warning (for example, rerank failed and cosine order was used instead)
+- **Red (error/skipped)** — the step failed or was skipped
+
+Common error states you may encounter:
+
+**RAG timeout**: Knowledge retrieval took longer than the degraded-mode deadline (3,500 ms by default) and was skipped for this turn. Max answered from session memory only. The RAG step shows an error badge with the message `timed out after N ms`.
+
+**RAG HTTP error**: The retrieval service returned an error code. The message shows the HTTP status and the raw error text.
+
+**Rerank failed**: The Voyage AI reranker could not process the retrieved chunks. Cosine similarity order was used instead. The RAG step shows a yellow degraded badge and the error is shown in the step detail.
+
+**Prompt budget exceeded**: The assembled system prompt exceeded the context limit. The prompt budget section shows which sections were trimmed and by how much.

@@ -1,0 +1,99 @@
+---
+title: "Analysing Voice Turn Latency and Blocking Stage Timings"
+sidebarTitle: "Latency"
+description: "Visualise turn latency by pipeline stage across sessions, identify blockers, and diagnose which step is slowing the voice experience."
+---
+
+The Latency panel visualises the time each conversation turn takes, broken down by pipeline stage. Use it to identify which step is causing slow turns and whether the experience meets the 2-second target for a responsive voice conversation. By default, the eight most recent sessions with timing data are selected.
+
+## The latency target
+
+The **2-second target** is measured from when the participant releases the push-to-talk button to when Max's voice begins. It covers the entire causal pipeline:
+
+1. **Speech recognition (STT)** — Deepgram transcribes the audio
+2. **Knowledge retrieval (RAG)** — the knowledge index is queried and reranked
+3. **AI response (Max LLM)** — the language model generates Max's reply
+4. **Voice synthesis (TTS)** — ElevenLabs or another TTS provider returns the first audio byte
+
+A turn that exceeds this target is flagged as a **blocker**. The blocker label identifies the single step with the highest absolute latency for that turn.
+
+<Tip>
+  If you see consistent RAG slowness (p95 above 3 seconds), try reducing **Retrieve K** to 8 in the RAG Config panel. This reduces the number of candidates the Voyage AI reranker must score, cutting reranker latency without significantly affecting retrieval quality for a typical knowledge base size.
+</Tip>
+
+## Selecting and filtering sessions
+
+The session list on the left shows all sessions with timing data. Check the box next to each session you want to include in the comparison, or use **All** / **None** to select quickly.
+
+Available filters:
+
+- **Period** — last 24 hours, 7 days, 30 days, or a custom date range
+- **Min turns** — exclude sessions with fewer than N Max turns
+- **Blocker filter** — show only sessions with at least one blocked turn, or only clean sessions
+
+Click a session name (not its checkbox) to focus it — this expands its per-turn rows in the comparison view and jumps to the single-session detail panel below.
+
+## Session comparison view
+
+The comparison panel shows one stacked bar per selected session, each bar coloured by pipeline stage. The shared red target marker at 2 seconds gives a reference for every bar.
+
+### Reading the bars
+
+Each bar represents the **average latency across all turns** in that session. The dispersion bracket below each bar shows the min–max range and standard deviation (σ) across all turns — a wide bracket means some turns were much slower than others.
+
+Click the expand arrow (▸) next to a session bar to see individual per-turn rows beneath it.
+
+### Pipeline stages in the breakdown
+
+| Colour | Stage | Typical range | Target budget |
+|---|---|---|---|
+| Slate | **STT** | 200–600 ms | ≤ 900 ms |
+| Sky blue | **RAG** | 800–2,500 ms | ≤ 250 ms above baseline |
+| Violet | **GM pre-turn** | 400–900 ms | ≤ 400 ms (not active in live mode) |
+| Emerald | **Max LLM** | 400–1,200 ms | ≤ 800 ms |
+| Amber | **Validator** | 200–600 ms | ≤ 300 ms (not active in live mode) |
+| Rose | **TTS** | 200–800 ms | ≤ 600 ms |
+| Fuchsia | **GM post-turn** | — | Async — does not block voice |
+
+The GM post-turn step runs asynchronously after Max's voice has already started playing. Its latency appears in the bar for completeness but does not contribute to the turn's blocking status.
+
+## Diagnosing slow sessions
+
+### Hover tooltip
+
+Hover over any coloured segment for a diagnostic tooltip showing:
+
+- The step name and measured duration
+- Severity: **within budget**, **elevated (above target)**, or **critical (above 2× target)**
+- Comparison against the session median and p95
+- The provider and model used for this segment (when available)
+- Suggested optimisations relevant to this step
+
+### Segment Detail Sheet
+
+Click any segment to open the **Segment Detail Sheet** on the right — a dedicated panel with:
+
+- The severity badge and what it means
+- Share of total turn latency
+- The step's budget target
+- Full baseline comparison (n, mean, median, p95) calculated across all visible turns
+- Provider and model metadata
+- Specific optimisation hypotheses for this step
+
+### Service comparison table
+
+Below the stacked bars, the **Service Comparison** table groups latency by segment × provider × model. Use the P50 / P95 toggle to switch between median and tail performance. The **Extreme cases** section highlights the top 5 worst individual turns across the visible sessions.
+
+### Evolution charts
+
+The **Temporal evolution** section shows how STT, Max LLM, and TTS latency have changed across sessions over time — min, median, and max lines per session. Click any row in the detail table to highlight that session on the chart.
+
+## Common causes of slow turns
+
+| Symptom | Likely cause | Where to fix |
+|---|---|---|
+| RAG consistently above 2 s | Retrieve K is too high, or the reranker is scoring many candidates | Admin → RAG Config → reduce Retrieve K to 8 |
+| Max LLM above 1.5 s | Model is too large for live sessions | Admin → LLM Config → switch to Gemini 2.0 Flash |
+| TTS above 800 ms | TTS model is not the turbo variant | Admin → TTS Config → select ElevenLabs turbo preset |
+| GM pre-turn slowing turns | GM pre-turn is active in live mode | Admin → LLM Config → confirm GM pre-turn is disabled for live |
+| Occasional extreme outliers | Network jitter or provider throttling | Check the Voice Usage panel for HTTP 429 or 5xx responses |

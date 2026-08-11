@@ -1,0 +1,72 @@
+---
+title: "Managing Character Profiles, Voice and Opening Lines"
+sidebarTitle: "Characters"
+description: "View and edit each character's opening line, voice provider, voice ID, and readiness checks — without touching source code or Notion directly."
+---
+
+Each character in *Où est Ava ?* has a profile that controls how they speak, what they know, and how they sound. The Characters section in the admin panel lets you view and edit these profiles without touching the source code. Two panels work together: **Character Settings** (voice, opening line, and readiness) and **Character Profiles** (the editorial fields that feed the AI instructions).
+
+## What a character profile contains
+
+| Element | Where it comes from | Editable in admin |
+|---------|-------------------|-------------------|
+| **Persona and personality** | Notion (synced to the database) | Via Notion sync |
+| **Opening line** | Character runtime profile | Yes — directly |
+| **Voice provider and voice ID** | Character runtime profile | Yes — directly |
+| **Situation summary** | Auto-generated from Notion page body | Read-only (refreshed on sync) |
+| **Qualitative validations** | Manual checkboxes | Yes — directly |
+
+The character's persona, timeline, knowledge base, and conversational rules live in Notion and are pulled into the database when you run a Notion sync. The opening line and voice settings are independent — a sync will not overwrite them.
+
+## Readiness checklist
+
+Each character card in the Characters panel displays a readiness checklist. The session runtime will only route participants to a character whose checklist is fully green. The checks are:
+
+- **Notion profile** — a matching page in Notion is marked as active and has been synced.
+- **Compiled prompt** — the editorial fields from Notion have been built into an AI instruction set.
+- **RAG corpus** — at least one knowledge chunk has been indexed for this character (see Admin → Embeddings).
+- **Portrait** — a portrait image has been uploaded.
+- **Opening line** — the first line of dialogue is not empty.
+- **Voice provider and voice ID** — both fields are filled.
+- **Qualitative tests validated** — you have run a test conversation and confirmed the tone, voice quality, and opening line are acceptable.
+- **Knowledge isolation validated** — you have confirmed that this character does not surface private facts from another character's corpus.
+
+Any incomplete item appears with a hint explaining what to do next.
+
+## Editing a character profile
+
+1. Go to **Admin → Experience → Characters**.
+2. Select **Max** or **Emma** from the character list on the left.
+3. Edit the **opening line** in the text area — this is the first thing the character says when they pick up the call.
+4. To change voice settings, update the **provider** dropdown and the **Voice ID** field. Voice provider settings (model, speed, format) are managed separately in **Admin → TTS Config**; the provider and voice ID set here override the global voice for this character specifically.
+5. Upload a portrait if one is not already set.
+6. Check the **Qualitative tests validated** and **Knowledge isolation validated** boxes once you have confirmed the character behaves correctly in a live test.
+7. Click **Save profile** to persist all changes.
+
+<Warning>
+  Editing the opening line changes exactly what Max (or Emma) says the moment a participant connects. Always test with a short internal session before updating the opening line in a live deployment — even a small wording change can affect the emotional tone of the first impression.
+</Warning>
+
+## Notion sync and the character's AI instructions
+
+The character's editorial fields — their backstory, emotional state, speaking rules, timeline events, and narrative knowledge — are maintained in Notion and pushed to the database by running **Admin → Content Sync → Notion Sync**.
+
+A sync:
+- Updates all editorial fields from the Notion page.
+- Regenerates the situation summary shown to the AI at each turn.
+- Does **not** overwrite the opening line or voice settings.
+- Does **not** re-index the RAG corpus (that is a separate Embeddings step).
+
+After a sync the Characters panel shows a diff: which fields changed, how many characters were added or removed, and the timestamp of the previous sync. If no diff is shown, the current sync serves as the new baseline and the next one will show changes from this point forward.
+
+## Prompt variants (advanced)
+
+When building the AI instructions for a session turn, the system can use one of several named variants:
+
+| Variant | Description |
+|---------|-------------|
+| `legacy` | The original stable prompt. Used as the safe default for production. |
+| `optimized_v3` | Lower token budget; faster response times. |
+| `rich_v2` | Richer narrative context with structured sections; higher token budget. |
+
+The active variant is selected in the **RAG Config** panel, not here. Keep `legacy` for production unless you are explicitly running a controlled experiment with a different variant. When `rich_v2` or `optimized_v3` is active, the legacy prompt stored on the character record is not read — the structured editorial fields become the sole source for the AI instructions.

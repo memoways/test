@@ -1,0 +1,89 @@
+---
+title: "Configuring Max's Voice Synthesis Provider and Settings"
+sidebarTitle: "TTS Config"
+description: "Select and configure the voice synthesis provider Max uses to speak, tune quality parameters per provider, and preview audio before a live session."
+---
+
+The TTS Config panel controls which voice synthesis provider Max uses to speak, and lets you fine-tune voice quality parameters. One provider is active globally at a time — changing it affects all characters that do not have a provider override in their profile. Voice IDs are set per character in the Orchestration panel, not here; this panel covers model selection, audio format, and delivery parameters only.
+
+## Choosing the active provider
+
+The top section of the panel shows all available providers as selectable cards. Click a card to activate that provider immediately — the change is saved to the database and takes effect on the next voice turn. The currently active provider is marked with a check icon.
+
+## ElevenLabs (default)
+
+ElevenLabs is the default provider for Max. It produces highly expressive French speech with Max's custom cloned voice, and supports real-time streaming so the first audio chunk plays before the full sentence is synthesised.
+
+### Models
+
+| Model | Best for |
+|---|---|
+| **Multilingual v2** | Best overall diction and voice consistency — recommended for Max |
+| **Turbo v2.5** | Lowest latency — use this for the 'Real-time conversation' preset |
+| **Eleven v3** | Most expressive — test against account availability |
+| **Flash v2.5** | Ultra-low latency when Turbo v2.5 is unavailable |
+
+### Quick presets
+
+Apply a preset to configure all ElevenLabs parameters at once, then save:
+
+| Preset | Description |
+|---|---|
+| **Max diction FR** | Prioritises pronunciation clarity and voice consistency |
+| **Conversation naturelle** | Calm, natural tone — good default for Max |
+| **Expressif** | More emotional variation for intense scenes |
+| **Calme et mesuré** | Stable, restrained — suited to a worried father under pressure |
+| **Clair et articulé** | Crisp diction with Speaker Boost — best comprehension |
+| **Rapide et urgent** | Fast, stressed delivery for high-tension turns |
+| **Conversation temps réel** | Turbo v2.5, MP3 64 kbps, latency-optimised streaming |
+
+### ElevenLabs parameters explained
+
+**Stability (0–1):** Controls how consistently the voice performs across multiple generations of the same text. A lower value produces more expressive and varied delivery; a higher value gives a flatter but more predictable result. Recommended range: **0.46–0.60** for Max.
+
+**Similarity Boost (0–1):** How closely the output matches Max's trained voice clone. Keep this at **0.76 or higher** — dropping it below that risks the voice drifting from Max's character.
+
+**Style (0–1):** Adds dramatic or theatrical colouring to the reading. For naturalistic French dialogue, keep this **below 0.3**. Values above 0.4 can sound staged.
+
+**Speed (0.7–1.2):** 1.0 is the natural pace. A value of **0.90–0.95** is slightly slower and works well for emotional scenes where the participant needs time to absorb what Max says.
+
+**Optimize streaming latency (0–4):** A trade-off between audio quality and how quickly the first audio chunk is delivered. 0 = maximum quality; 4 = minimum latency. Set to **1** for live sessions — it meaningfully reduces first-voice latency without audible quality loss.
+
+**Speaker Boost:** Enhances the overall projection and presence of the voice. Leave enabled unless you notice artefacts.
+
+## Inworld TTS
+
+Inworld provides the voice 'Alain' via a streaming NDJSON delivery pipeline. It supports two model tiers:
+
+- **inworld-tts-2** — current recommended model; supports delivery mode and language selection
+- **inworld-tts-1 (legacy)** — older model; controlled via a temperature slider rather than delivery mode
+
+**Delivery mode** (inworld-tts-2 only) controls how varied the intonation is:
+
+| Mode | Effect |
+|---|---|
+| **STABLE** | Very regular intonation — maximum clarity |
+| **BALANCED** | Compromise between expressiveness and consistency |
+| **CREATIVE** | More emphatic and variable — higher emotion |
+
+## Hume AI Octave
+
+Hume AI Octave specialises in emotionally nuanced synthesis. You can guide the prosody by writing a plain-text **prosodic description** (for example: "voix grave, posée, légèrement inquiète, rythme lent") — Octave uses that description to shape pitch, rhythm, and emotional colouring.
+
+Choose the voice provider (Hume's public catalogue or a custom cloned voice), the audio format (MP3 for compact delivery, WAV for uncompressed, PCM for raw), and the language code (`fr` for French).
+
+## How to change the active provider
+
+1. Go to **Admin → Advanced Technical → TTS Config**.
+2. Click the card for the provider you want to activate.
+3. Configure the parameters for that provider in its section below.
+4. Click the **🔊 Test** button to hear a sample of Max's test phrase before committing.
+5. Click **Sauver** — the next session will use this provider.
+
+<Tip>
+The ElevenLabs **Conversation temps réel** preset is the recommended default for all user testing sessions. It uses Turbo v2.5 with MP3 64 kbps and streaming latency level 1, which reduces first-voice latency to under one second in most network conditions. Apply this preset before every session unless you have a specific reason to use a different configuration.
+</Tip>
+
+## Verifying provider performance
+
+Before a test session, check the **Voice Usage** dashboard at `/admin/costs`. It shows p50 and p95 audio latency, success rate, and recent errors per provider. If p95 exceeds 3 seconds or the success rate drops below 98 %, consider switching to a different provider or preset before participants arrive.

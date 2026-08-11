@@ -1,0 +1,71 @@
+---
+title: "Configure the AI Model for Max and the Game Master"
+sidebarTitle: "LLM Config"
+description: "Select the language model that powers Max's conversations and the Game Master's analysis. Tune temperature, token budget, and Top P without redeploying."
+---
+
+The LLM Config panel lets you choose which AI language model powers Max's responses and the Game Master's analysis. You can swap models without redeploying — the change takes effect on the next session.
+
+## Model for Max (live conversation)
+
+Max's model handles every real-time voice turn. The default is **Gemini 2.5 Flash** — it consistently delivers a time-to-first-token under 500 ms, which keeps the voice experience fluid. All models are served through OpenRouter, so the full catalogue — Claude, Grok, GPT variants, DeepSeek, Llama, Qwen, and others — is available in addition to the preset cards shown in the panel.
+
+Each model card in the panel shows its performance tier (Rapide / Équilibré / Premium), indicative per-token cost, and a pros/cons summary you can expand before committing to a change. You can also type any OpenRouter model identifier directly into the custom model field and click **Appliquer** to use it.
+
+Some recent OpenAI models (GPT-5 Mini and the GPT-5.6 family) do not support temperature or Top P parameters — the system automatically omits those fields when one of those models is active, so you will not see a validation error.
+
+### Reasoning mode
+
+Each model card includes a **Reasoning** toggle. When enabled, the model uses its extended chain-of-thought capability before replying. This improves analytical depth but adds latency — keep it off for Max during live user sessions and consider enabling it only in the simulator for quality audits.
+
+## Model for the Game Master
+
+The Game Master runs a separate model call before each of Max's turns to produce a structured narrative brief (response mode, openness level, allowed knowledge, forbidden topics). You can assign a different model to the Game Master than to Max.
+
+Because the Game Master's output is a structured JSON document rather than a flowing voice reply, a fast and reliable model is more important than emotional nuance. Gemini 2.5 Flash or GPT-5.6 Luna are strong choices here. Reserve heavier models (Claude Sonnet, GPT-5) for the Game Master only if you are running a quality audit and want richer narrative framing — not during live sessions.
+
+The Game Master also has its own **temperature** slider, capped at 1.0. Keep it low (0.1–0.2) to ensure the JSON output is well-formed and consistent.
+
+## Response length (Max tokens)
+
+The token budget controls the maximum length of Max's replies. The default is **220 tokens**, which corresponds to roughly one or two short spoken sentences — the right size for a voice-first experience where brevity creates tension.
+
+- **Decrease** the budget (to 100–150) if Max is producing responses that are too long for the pacing of the scene.
+- **Increase** it (to 300–400) only if you are running a text-only quality test in the simulator and want to see fuller answers.
+
+## Temperature
+
+Temperature controls how predictable Max's word choices are.
+
+| Range | Effect |
+|---|---|
+| 0.0 – 0.4 | Deterministic, consistent character voice |
+| 0.5 – 0.9 | Natural variation (recommended for Max: **0.8**) |
+| 1.0 – 2.0 | Creative but increasingly inconsistent |
+
+## Top P
+
+Top P (nucleus sampling) works alongside temperature to filter the pool of words the model considers at each step. The default of **0.95** is a safe baseline — leave it unless you have a specific reason to restrict or widen the vocabulary pool.
+
+## Model presets
+
+The panel offers one-click presets that configure several parameters at once:
+
+| Preset | Model | Max tokens | Best for |
+|---|---|---|---|
+| **Real-time conversation** | Gemini 2.5 Flash | 220 | Live user sessions — optimised for streaming latency |
+| **Quality test** | Claude Sonnet 4 or GPT-5 | 400 | Simulator audits where response richness matters more than speed |
+
+## Guidance on model choice
+
+- **For live user testing sessions** — keep the default Gemini 2.5 Flash. It offers the best latency and handles French dialogue reliably.
+- **For quality audits** — switch to Claude Sonnet 4 or GPT-5 in the simulator, compare outputs side by side, then decide whether the quality gain justifies the cost and latency before applying the change to live sessions.
+- **Avoid very large models (over 100 B parameters) for live sessions** — they add 2–5 seconds of latency per turn, which breaks the voice experience.
+
+<Note>
+The model setting affects both Max's real-time responses during a live session and the prompt test simulator in RAG Lab. If you change the model for a quality audit in the simulator, remember to switch back to Gemini 2.5 Flash before the next user session.
+</Note>
+
+## Saving and resetting
+
+The **Sauvegarder** button is highlighted in green whenever you have unsaved changes. Settings are persisted to the database and picked up immediately by the next session — no deployment required. The **Réinitialiser** button restores all LLM settings to their factory defaults.

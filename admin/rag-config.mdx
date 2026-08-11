@@ -1,0 +1,122 @@
+---
+title: "RAG Pipeline: Embedding Profiles and Retrieval Tuning"
+sidebarTitle: "RAG Config"
+description: "Set the embedding profile, retrieval thresholds, reranking model, and token budget for the pipeline that injects story knowledge into Max's prompt."
+---
+
+The RAG (knowledge retrieval) pipeline finds relevant facts from the *Où est Ava ?* story world and injects them into Max's prompt before he responds. The RAG Config panel controls the embedding profile, retrieval parameters, and reranking settings.
+
+## What the RAG pipeline does
+
+The editorial content for Max — his backstory, personality, the story events, family history, and hidden details — is stored as a collection of searchable knowledge chunks. When a participant asks a question or makes a statement, the system automatically finds the chunks most relevant to that moment and adds them to Max's context window before he generates his reply.
+
+This ensures Max can refer to specific story details accurately, rather than improvising facts that might contradict the narrative. Without RAG, Max would have no memory of the Ava story beyond what is encoded in his static persona instructions.
+
+The pipeline runs on every voice turn and its latency is a direct component of the overall response time. The dashboard in this panel shows you how the pipeline is performing in real sessions.
+
+## Embedding profiles
+
+An embedding profile defines how knowledge chunks are converted into searchable vectors (at index-build time) and how participant questions are converted into query vectors (at runtime). The two steps can use different models — a large model for indexing and a lighter model for queries gives you high retrieval quality at lower live latency.
+
+Changing the active profile requires rebuilding the entire index. This is separate from changing the retrieval sliders, which take effect immediately after saving.
+
+### Available profiles
+
+**Voyage 4 · Real-time** (`voyage-4-realtime`) — **Recommended for all live sessions.** Indexes documents with `voyage-4-large` for high-quality representations, and runs queries with the faster `voyage-4-lite`. This asymmetric pairing gives strong retrieval accuracy without paying the full inference cost of the large model on every turn.
+
+**Voyage Context 4 · Quality** (`voyage-context-4-quality`) — Experimental (Canary). Each chunk is encoded with the full context of its surrounding Notion page, so the embedding captures not just the fragment but where it sits in the story. This improves retrieval on ambiguous questions but is slower to build and has not been validated for live voice sessions. **Do not use for live sessions.**
+
+**Voyage 3 · Rollback** (`voyage-3-legacy`) — The previous generation profile, kept as a rollback target. Voyage AI now classifies this model as a prior generation. Use it only to revert if a Voyage 4 rebuild fails.
+
+**OpenAI · Legacy** (`openai-legacy`) — Uses `text-embedding-3-small`. Kept for explicit compatibility testing. This is not an automatic fallback — it requires its own dedicated index. **Do not use for new sessions.**
+
+## How to build and activate a profile
+
+<Warning>
+Rebuilding an embedding profile takes several minutes and re-indexes all story content from Notion. Before starting a rebuild, make sure the Notion sync has been run recently — otherwise the index will be built from stale content. You can verify the last sync time in the index dashboard at the top of this panel.
+</Warning>
+
+1. Go to **Admin → Advanced Technical → RAG Config**.
+2. In the **Embedding profiles** section, click the profile card you want to activate.
+3. Click **Construire et activer** — a confirmation dialog will ask you to confirm before the rebuild starts.
+4. The current profile remains active and continues serving requests until the rebuild completes successfully. If the rebuild fails, the active profile is unchanged.
+5. Once the build finishes, the dashboard updates to show the new active profile, its chunk count, and the models in use.
+
+If you previously built a profile and want to switch to it without rebuilding (because the chunks are already in the database), click **Activer l'index existant** — this button appears when the selected profile has existing chunks and is not already active.
+
+<Note>
+Selecting a different profile in the dropdown and clicking **Enregistrer et activer les réglages** does **not** change the active embedding profile — it only saves retrieval slider settings. You must use **Construire et activer** (or **Activer l'index existant**) for the embedding profile change to take effect.
+</Note>
+
+## Retrieval settings
+
+These settings control what happens after the embedding query finds candidate chunks. They take effect on the next voice turn after you save, without any index rebuild.
+
+### Cosine similarity threshold
+
+The minimum similarity score a chunk must reach to be passed to the reranker. Range: 0.0–0.8.
+
+- **Lower values (0.2–0.3):** More chunks pass through. The reranker has more material to work with, but also more noise. Use a lower threshold if participants report that Max seems unaware of facts that should be accessible.
+- **Higher values (0.5–0.8):** Stricter filtering. Fewer chunks pass, reducing noise but increasing the risk of returning nothing for a valid question. The default of **0.30** is calibrated for the Voyage 4 profile. Recalibrate in the RAG Lab after switching to a different embedding model, as similarity score distributions shift between models.
+
+### Retrieve K (candidate pool size)
+
+How many candidate chunks are fetched and passed to the reranker before the final results are selected. Default: **8–10**.
+
+- Increasing this gives the reranker more material to work with, which can improve the quality of the final selection — but it adds reranking latency.
+- The minimum value is constrained to be at least as large as Top K.
+
+### Top K (final results injected into Max's prompt)
+
+The number of chunks that are actually injected into Max's context after reranking. Default: **3**.
+
+Max's prompt variant imposes its own cap on how many chunks it can absorb — increasing Top K beyond that cap has no effect on what Max sees. It can be useful for diagnostic purposes (seeing what ranked fourth or fifth) without changing the live behaviour.
+
+### Prompt variant
+
+The prompt variant controls how RAG results are formatted and how large a budget they receive inside Max's prompt. Four variants are available:
+
+| Variant | Status | RAG budget |
+|---|---|---|
+| **Legacy** | Live current · rollback target | Standard |
+| **Optimized v3** | Canary (validate on a diagnostic session first) | Bounded payload, structured memory, global deduplication |
+| **Rich v2** | Quality comparison | Higher budget, preserves more editorial richness |
+| **Compact v1** | Technical witness | Reduced static prompt — less rich for character |
+
+For live sessions, keep the **Legacy** variant unless you are intentionally testing a new variant in a supervised session.
+
+## Reranking
+
+Reranking re-orders the retrieved candidate chunks by their contextual relevance to the participant's actual question, using a dedicated reranking model. It is enabled by default and strongly recommended for all sessions.
+
+**Rerank model:**
+
+- `rerank-2.5-lite` (default) — Multilingually capable, optimised for latency. Use this for all live sessions.
+- `rerank-2.5` — Full quality, somewhat slower. Use this in the RAG Lab for quality audits and comparisons, not for live sessions.
+
+**Truncation:** If a chunk is too long for the reranker's context window, it is automatically truncated to fit. Leave this enabled — disabling it causes an API error when a long chunk is encountered.
+
+**Disabling reranking** falls back to cosine similarity ordering (the order the embedding query returns). This is useful for debugging — for example, to verify that the raw retrieval is finding the right chunks before reranking changes the order — but is not recommended for sessions.
+
+## Latency targets and monitoring
+
+The dashboard shows p50 and p95 retrieval latency sampled from real voice turns over your chosen time window (24 hours, 7 days, 30 days, or all time):
+
+| Metric | Healthy target |
+|---|---|
+| p50 (median latency) | Under 1 500 ms |
+| p95 (slow-turn latency) | Under 3 500 ms |
+
+If p95 exceeds 4 000 ms consistently, take one of these actions:
+- Reduce Retrieve K (fewer candidates for the reranker to process).
+- Switch the rerank model to `rerank-2.5-lite` if it was changed.
+- Temporarily disable reranking to isolate whether the bottleneck is in the embedding query or the reranker.
+- Check whether the Voyage AI API is experiencing elevated latency (visible in their status page).
+
+The **miss rate** metric shows the percentage of turns where the pipeline returned zero chunks after all filtering. A miss rate above 10 % suggests the cosine threshold is too high for the current embedding profile — lower the threshold and monitor.
+
+## Save workflow
+
+- Changes to the cosine threshold, Retrieve K, Top K, reranking settings, and prompt variant are held as a local draft until you click **Enregistrer et activer les réglages**.
+- The **Annuler les modifications** button restores the last saved configuration.
+- Embedding profile rebuilds (the index itself) are a separate operation from retrieval setting saves — you can tune retrieval parameters freely without touching the index.

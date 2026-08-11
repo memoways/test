@@ -1,72 +1,106 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
-  "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
-  },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
+  "name": "Où est Ava ?",
+  "theme": "almond",
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "https://media.brand.dev/8b0f006d-2114-4343-8407-0e2a117aef6f.svg",
+    "dark": "https://media.brand.dev/8b0f006d-2114-4343-8407-0e2a117aef6f.svg"
+  },
+  "favicon": "https://media.brand.dev/7d4c8bca-ee46-41ef-96a3-6844bb60d6f8.svg",
+  "colors": {
+    "primary": "#fc5f11",
+    "light": "#fb4762",
+    "dark": "#a667e7"
   },
   "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "label": "Start Experience",
+      "href": "https://ava-proto1.lovable.app"
     }
   },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "The Experience",
+            "pages": [
+              "experience/overview",
+              "experience/your-role",
+              "experience/talking-to-max",
+              "experience/characters"
+            ]
+          },
+          {
+            "group": "Voice & Controls",
+            "pages": [
+              "voice/push-to-talk",
+              "voice/troubleshooting"
+            ]
+          },
+          {
+            "group": "After the Session",
+            "pages": [
+              "session/questionnaire",
+              "session/privacy"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Admin Guide",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "admin/overview",
+              "admin/access"
+            ]
+          },
+          {
+            "group": "Experience Settings",
+            "pages": [
+              "admin/orchestration",
+              "admin/characters",
+              "admin/game-master"
+            ]
+          },
+          {
+            "group": "AI & Voice",
+            "pages": [
+              "admin/llm-config",
+              "admin/tts-config",
+              "admin/stt-config",
+              "admin/rag-config"
+            ]
+          },
+          {
+            "group": "Observability",
+            "pages": [
+              "admin/sessions",
+              "admin/traces",
+              "admin/latency",
+              "admin/costs"
+            ]
+          },
+          {
+            "group": "Content Sync",
+            "pages": [
+              "admin/notion-sync",
+              "admin/streaming-avatar"
+            ]
+          }
+        ]
+      }
     ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
   }
 }

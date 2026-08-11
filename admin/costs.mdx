@@ -1,0 +1,94 @@
+---
+title: "Tracking LLM, TTS, and Streaming Avatar Session Costs"
+sidebarTitle: "Costs"
+description: "Monitor AI model token usage and USD costs, voice synthesis request rates, and streaming avatar minutes across all admin cost dashboards."
+---
+
+The admin panel includes cost tracking for both AI model usage (token counts and USD cost per call) and voice synthesis (request counts, success rates, and latency metrics per provider). Use these dashboards to understand the cost of running a test session and to catch runaway usage before it becomes expensive.
+
+## LLM cost tracking
+
+Navigate to **Admin → Advanced Technical → LLM Cost** to view AI model usage.
+
+Every call to the language model is tracked with: model name, input tokens, output tokens, total tokens, and cost in USD. The dashboard shows:
+
+- **Cumulative cost** for the selected period
+- **Cost per session** average and **cost per turn** average
+- A **cost-per-day bar chart** so you can spot usage spikes
+- A **cost-by-model pie chart** — useful when multiple models are in use simultaneously
+- A **cost-by-feature pie chart** — breaks down spending by pipeline function (Max LLM, GM post-turn, role summarisation, etc.)
+
+### Filters
+
+Filter the cost view by:
+
+- **Period** — today, last 7 days, last 30 days, or all time
+- **Model name** — isolate costs for a specific model
+- **Feature key** — isolate costs for a specific pipeline function
+- **Status** — filter by call status (success, error, cost_fetch_failed)
+
+### Typical costs
+
+| Model | Characteristic | Indicative cost per 15-min session |
+|---|---|---|
+| Gemini 2.0 Flash | Very low cost, fast, default live model | < $0.05 |
+| Claude 3.5 Sonnet | Higher quality, much higher cost | $0.30–$0.80 |
+| Gemini 2.5 Flash | Good balance for GM and role summarisation | $0.05–$0.15 |
+
+Use Gemini 2.0 Flash for live sessions. Reserve Claude or larger models for quality audits run from the admin simulator.
+
+### Cost error log
+
+Below the charts, a **cost error log** shows any calls where the OpenRouter API could not return cost data. The log includes error type, HTTP status, generation ID, and error message. Common error types:
+
+- `not_found` — the generation ID is not yet indexed by OpenRouter (transient — retries automatically)
+- `timeout` — the cost fetch timed out
+- `server_error` — OpenRouter returned a 5xx response
+
+Use the **Recalculate missing costs** button to retry all calls currently showing `cost_fetch_failed` status.
+
+<Note>
+  The LLM cost tracker relies on the OpenRouter generation API for cost data, which can lag by 15–60 seconds after a call completes. If you see a turn with a cost of $0.000000, wait a minute and refresh — the cost will be populated once OpenRouter indexes the generation. The tracker retries automatically on subsequent page loads.
+</Note>
+
+## Voice usage
+
+Navigate to **Admin → Advanced Technical → Voice Usage** to view TTS metrics.
+
+The Voice Usage dashboard shows per-provider metrics for ElevenLabs, Inworld, and Hume AI. For each provider:
+
+- **Total requests**, **success count**, **error count**, and **success rate**
+- **First-byte latency** p50 and p95 — time from text submission to first audio byte
+- **Total synthesis latency** p50 and p95 — time from text submission to complete audio
+- **HTTP status code distribution** — helps identify rate limiting (429) or API key issues (401/403)
+- **Error type breakdown** — grouped by error category
+- **Estimated cost** — calculated from character count at public reference rates (ElevenLabs $0.30/1k chars, Hume $0.20/1k chars, Inworld $0.005/1k chars)
+- **Most recent error** — timestamp, HTTP code, and error message
+
+Use the **period selector** (24h, 7d, 30d, all time) to narrow the view.
+
+A global alert banner appears automatically if the error rate across all providers exceeds 10% on the selected period — this typically indicates an API key problem, quota exhaustion, or a provider outage.
+
+### Comparative table
+
+Below the provider cards, a comparative table shows all providers side by side so you can evaluate latency and cost trade-offs when choosing a TTS provider for a new test cycle.
+
+### Recent errors
+
+A detailed error table shows the 50 most recent TTS failures across all providers, with timestamp, provider, error type, HTTP code, and message text.
+
+## Streaming avatar usage
+
+Navigate to **Admin → Advanced Technical → Streaming Avatar Usage** to view avatar metrics.
+
+This panel is only relevant if the streaming avatar feature has been enabled. It shows:
+
+- **Session count** for avatar-rendered sessions in the selected period
+- **TTS fallback count and rate** — how often the avatar provider failed and the system fell back to standard TTS audio
+- **Total minutes streamed** and **estimated cost** at public reference rates (HeyGen $0.12/min, Tavus $0.25/min)
+
+Per-provider cards show connection time p50/p95, first frame p50/p95, first speech p50/p95, fallback reason breakdown, and the most recent fallback event.
+
+A warning banner appears automatically if the TTS fallback rate exceeds 20% across at least 5 sessions — this indicates a configuration problem with the active avatar provider.
+
+See [Streaming Avatar](/admin/streaming-avatar) for full configuration details.

@@ -1,0 +1,82 @@
+---
+title: "Configuring Speech-to-Text Recognition for Sessions"
+sidebarTitle: "STT Config"
+description: "Configure the speech recognition provider that transcribes participant audio, manage the custom keyword dictionary, and tune turn-detection timing."
+---
+
+The STT Config panel configures how participant speech is captured and transcribed. The experience uses **Deepgram** WebSocket streaming by default, which provides low-latency transcription with voice activity detection. Additional providers are available if your deployment requires them — each has its own status indicator and provider-specific settings accessible directly from the panel.
+
+## Custom keyword dictionary
+
+The dictionary is the most impactful STT setting for *Où est Ava ?*. It is a plain-text list of proper nouns and story-specific terms — one term per line — that is injected at the start of each session to help the transcription engine recognise names it might otherwise mis-hear.
+
+Include names like Max, Ava, Emma, Léo, MemoWays, and any other character or location names that appear in the current scenario. The dictionary is shared across all compatible providers and takes effect immediately after saving — you do not need to restart a session.
+
+**Providers that support the dictionary:** Deepgram (up to 100 key terms injected as URL parameters) and AssemblyAI (injected as a JSON key-term array). OpenAI Whisper also supports it, injected as a context phrase up to 224 tokens.
+
+**Providers that do not support the dictionary:** Gamilab and Gradium do not have a dictionary injection mechanism — the field is ignored silently for those providers.
+
+The dictionary is capped at 100 terms. The counter in the panel turns red when you approach the limit.
+
+## Available providers
+
+| Provider | Mode | Best for |
+|---|---|---|
+| **Deepgram** (default) | WebSocket streaming | Live sessions — lowest latency, dictionary support |
+| **Gamilab** | WebSocket streaming | Production environments with a Gamilab SDK licence |
+| **OpenAI Whisper** | Batch (no partial results) | Highest accuracy reference transcription; no live partials |
+| **AssemblyAI** | WebSocket streaming (Universal v3) | Alternative streaming with built-in turn detection |
+| **Gradium** | REST batch | High-quality offline transcription |
+
+To activate a provider, click **Activer** on its card, then click **Sauvegarder le provider actif**. The status badge on each card shows whether the required API credentials are configured in your environment.
+
+## Deepgram settings
+
+Expand the **Réglages API** section on the Deepgram card to access these parameters:
+
+**Model:** `nova-3` is the default and recommended model for French. It offers the best accuracy on conversational speech. `nova-2` is available as a fallback.
+
+**Language:** Set to `fr-FR` for French sessions. Use `multi` only if you expect participants to switch languages within a session.
+
+**Endpointing (silence threshold):** How many milliseconds of silence Deepgram waits after speech stops before emitting a final transcript. The system default is **900 ms** (controlled in the transcription client). Adjusting this via the endpointing field in the Deepgram settings panel changes the WebSocket parameter sent to Deepgram's API.
+
+- Reduce to **600–700 ms** for snappier turn transitions.
+- Increase to **1 200–1 500 ms** if participants frequently get cut off mid-sentence.
+
+**Utterance end timeout:** A secondary silence window that triggers an utterance-end event. Default: **1 500 ms**. Leave this at or above the endpointing value.
+
+**Smart format and punctuate:** Both enabled by default. Smart format handles numbers and abbreviations; punctuate adds sentence punctuation to the transcript. Leave both enabled.
+
+**VAD events:** Voice activity detection events allow the system to react as soon as speech starts, not only when it ends. Leave enabled.
+
+**Interim results:** Sends partial transcripts while the participant is still speaking, which the experience uses to show live feedback. Leave enabled.
+
+## AssemblyAI settings
+
+**Min end-of-turn silence (when confident):** The minimum silence duration AssemblyAI requires before deciding a turn is complete, when it has high confidence in the transcript. Default: **400 ms**. Increase if participants get cut off on short answers.
+
+**End-of-turn confidence threshold (0–1):** AssemblyAI only applies the minimum silence window when its transcript confidence exceeds this threshold. Default: **0.7**. Lower values finalise turns more aggressively; higher values wait for the engine to be more certain.
+
+## OpenAI Whisper settings
+
+**Model:** `whisper-1` is the default. `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` are available for higher accuracy at increased cost, but note that Whisper operates in batch mode — the full audio is sent only after the participant stops speaking, so there are no partial results.
+
+**Temperature:** Keep at **0.0** for deterministic transcription. Increasing it introduces variation in how uncertain words are resolved.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Suggested fix |
+|---|---|---|
+| Participant's words are cut off | Silence threshold too short | Increase Deepgram endpointing to 1 200 ms |
+| Responses feel delayed after speech ends | Silence threshold too long | Reduce Deepgram endpointing to 700 ms |
+| Microphone fails on first press, works on retry | Microphone start timeout too short | Check browser permissions; verify no other tab is holding the mic |
+| Custom name consistently mis-transcribed | Term missing from dictionary | Add it to the keyword dictionary and save |
+| Provider shows 'Non configuré' status | API key missing | Add the required secret to your environment variables and redeploy |
+
+<Note>
+STT configuration is cached for 30 seconds in the browser. If you change a setting and test immediately, wait 30 seconds or reload the experience page for the new value to take effect in the runtime. The **Vérifier les statuts** button forces a fresh status check from the server without waiting for the cache to expire.
+</Note>
+
+## Resetting to defaults
+
+The **Reset Deepgram** button at the bottom of the panel restores the active provider to Deepgram and clears any unsaved provider selection changes. Provider-specific API settings (model, language, endpointing) have their own reset button on each card.

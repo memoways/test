@@ -1,0 +1,73 @@
+---
+title: "Admin Panel Overview for Où est Ava ? — Operator Guide"
+sidebarTitle: "Overview"
+description: "A guided tour of every section and tab in the Où est Ava ? admin panel, from session monitoring to AI model and voice configuration."
+---
+
+The admin panel at `/admin` gives operators full control over the *Où est Ava ?* experience — from AI model selection and voice provider settings to real-time session monitoring and content synchronisation. Everything you need to tune, observe, and maintain the interactive narrative lives here, organised into focused sections so you can go directly to what you need.
+
+## Panel organisation
+
+The admin panel is divided into three main sections, each grouping related tabs. Use the section buttons at the top of the page to switch between them, then select a tab within that section.
+
+### Experience
+
+The **Experience** section contains the controls that shape each session's narrative flow.
+
+| Tab | What you do here |
+|-----|-----------------|
+| **Orchestration** | Set session duration, manage active characters, and toggle the post-session questionnaire on or off |
+| **Cinematics** | Configure the video clips that trigger automatically during the conversation — add, edit, or remove clip entries and the conditions that fire them |
+
+### Quality
+
+The **Quality** section gives you visibility into how every session and conversation turn performed.
+
+| Tab | What you do here |
+|-----|-----------------|
+| **Sessions** | Browse all recorded sessions, read full conversation transcripts, inspect the player's declared role, and review the Game Master post-turn timeline |
+| **Traces Max** | Inspect every conversation turn in detail — what the AI received as input (memory, RAG chunks, assembled prompt) and exactly what it generated in return |
+| **Latency** | See a per-turn timing breakdown for each session, with stacked-bar visualisation, a 2-second target marker, and dispersion indicators (min–max range, standard deviation) |
+| **RAG Lab** | Test the knowledge retrieval pipeline interactively — enter a query, observe the rewritten version, review ranked chunks, and check how they feed into the final prompt |
+
+### Advanced Technical
+
+The **Advanced Technical** section exposes all low-level configuration for the AI pipeline.
+
+| Tab | What you do here |
+|-----|-----------------|
+| **LLM Config** | Choose the AI language model (via OpenRouter) and adjust generation parameters such as temperature and token limits |
+| **TTS Config** | Select the active voice synthesis provider (ElevenLabs, Inworld, or Hume AI Octave) and configure voice parameters |
+| **STT Config** | Configure speech recognition settings, including the Deepgram WebSocket streaming options and silence-detection threshold |
+| **RAG Config** | Manage the active knowledge retrieval profile — embedding model, reranking settings, chunk thresholds, and profile activation |
+| **Streaming Avatar Config** | Configure HeyGen or Tavus avatar output if you want the AI's responses rendered as a video avatar instead of voice-only TTS (optional) |
+| **LLM Cost** | Track token consumption and USD spend per model call, sourced from the OpenRouter generation API |
+| **Voice Usage** | Review per-provider latency metrics (p50/p95 first-byte and total), success rates, HTTP error distribution, and recent error log |
+| **Streaming Avatar Usage** | See session counts and cost estimates for avatar rendering when the streaming avatar output mode is active |
+
+## Quick-access cards
+
+<CardGroup cols={2}>
+  <Card title="Experience Settings" icon="sliders" href="/admin/orchestration">
+    Adjust session duration, active characters, and the questionnaire toggle.
+  </Card>
+  <Card title="AI Model Config" icon="microchip" href="/admin/llm-config">
+    Choose the language model and tune generation parameters.
+  </Card>
+  <Card title="Session Monitor" icon="table" href="/admin/sessions">
+    Browse all sessions, transcripts, player roles, and Game Master timelines.
+  </Card>
+  <Card title="Pipeline Traces" icon="magnifying-glass" href="/admin/traces">
+    Inspect every conversation turn — inputs, outputs, and latencies.
+  </Card>
+  <Card title="Notion Sync" icon="arrows-rotate" href="/admin/notion-sync">
+    Pull the latest editorial content from Notion into the live knowledge base.
+  </Card>
+  <Card title="Cost Tracking" icon="chart-bar" href="/admin/costs">
+    Monitor token usage and USD spend across all AI model calls.
+  </Card>
+</CardGroup>
+
+<Note>
+  All admin settings are persisted in the database and survive page reloads or browser changes — you do not need to reconfigure anything when you return to the panel. Changes you make take effect on new sessions only; sessions already in progress continue with the configuration they started with.
+</Note>

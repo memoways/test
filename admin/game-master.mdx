@@ -1,0 +1,91 @@
+---
+title: "Configuring the Game Master AI Director for Sessions"
+sidebarTitle: "Game Master"
+description: "Tune the AI director that guides each session turn — posture, priorities, handoff rules, cinematic triggers, and the draft-to-publish versioning workflow."
+---
+
+The Game Master is an AI director that runs silently in the background of every session. It evaluates each conversation turn after Max has responded, then prepares guidance for the next turn — without ever delaying Max's reply. From a participant's perspective the Game Master is invisible; from an editorial perspective it is how you shape the rhythm, depth, and narrative arc of the experience without rewriting Max's instructions.
+
+## What the Game Master does
+
+After each turn the Game Master analyses:
+
+- **Engagement** — whether the participant's reply suggests increasing or decreasing interest.
+- **Confusion signals** — whether the participant seems lost or whether Max produced a contradictory response.
+- **Role usage** — whether the participant is engaging with the narrative role they were assigned.
+- **Topic coverage** — which narrative themes and concrete subjects came up in the exchange.
+
+Based on that analysis it then:
+
+- **Injects a directorial note** into Max's context for the next turn — a single concise instruction such as *"Acknowledge the participant's relationship to Ava more directly before answering."*
+- **Decides on an action** — which can be one of: do nothing, recommend a cinematic clip, offer a handoff to Emma, or recommend that the session move toward a natural close.
+- **Updates the session memory** — recording new facts, open threads, and emotional state so that later turns remain coherent.
+
+The Game Master's recommendations for cinematics and handoffs are always checked against hard runtime rules before anything happens. If the rules say no (for example, because the handoff minimum-turn gate has not been reached), the recommendation is silently discarded and the conversation continues normally.
+
+## Game Master settings
+
+All of the following settings live inside a **versioned configuration**. You edit a draft, test it, then publish it — see [Versioning](#versioning) below.
+
+### Director posture
+
+Sets the Game Master's overall orientation when writing directorial notes to Max. Choose the posture that best matches your editorial intent for a given deployment:
+
+| Posture | Effect |
+|---------|--------|
+| **Supportive** | The GM favours encouraging Max to open up and meet the participant where they are emotionally. |
+| **Neutral** | Balanced guidance; the GM adapts to what the conversation requires without a strong editorial lean. |
+| **Challenging** | The GM nudges Max to hold back slightly, letting tension build and requiring the participant to work a little harder. |
+
+### Guidance length
+
+Controls how long the directorial note injected into Max's context can be. Shorter notes are less likely to distract Max from his character; longer notes give the GM more room to express nuanced editorial intent.
+
+### Priorities
+
+A multi-select list of what the GM should value most when a conversation turn could satisfy several objectives at once. Examples include role recognition, narrative depth, emotional pacing, and topic progression. Select the priorities that match the editorial goals of your current deployment.
+
+### Handoff rules
+
+- **Enable or disable handoffs** — when off, no handoff to Emma can ever be recommended, regardless of the conversation.
+- **Minimum turn before handoff** — the earliest turn at which the GM is allowed to recommend a handoff. Before that turn, any handoff recommendation is silently rejected by the runtime. The default is turn 4.
+
+The maximum number of handoffs per session is fixed at one and cannot be changed from the settings panel.
+
+### Cinematic triggers
+
+- **Enable or disable GM-driven cinematics** — when off, the GM cannot trigger video clips. Clips defined in the Cinematics tab remain in the catalogue but will not play.
+- The catalogue of clips, their themes, priority order, and transition styles are managed in **Admin → Experience → Cinematics**, not here.
+
+The runtime enforces additional guards on top of the GM's recommendation: minimum turns before the first clip, minimum turns between consecutive clips, and a per-session maximum. Those guards are configured in the Cinematics panel.
+
+### Free-form instructions
+
+A text field for any additional editorial guidance that does not fit the structured settings above. This text is appended to the GM's instructions and influences how it weighs up competing options. It does not override the deterministic guards — those are always enforced regardless.
+
+<Tip>
+  The simplest way to make Max more narrative-driven is to increase the guidance length to **long** and add an instruction like *"Prioritise emotional depth — encourage Max to acknowledge how the participant's words make him feel before answering factually"* in the free-form field.
+</Tip>
+
+## Versioning
+
+GM configurations follow a four-stage lifecycle:
+
+```
+draft  →  test  →  published  →  archived
+```
+
+- **Draft** — the only state you can edit. Create a new draft from scratch or by duplicating any existing version (including archived ones).
+- **Test** — while a version is a draft you can run a simulation in the panel itself: enter a sample participant message and a sample Max response, then compare the GM's actual output against what you expected. No session data is written during this test.
+- **Published** — one version is published at a time. All new sessions that start while this version is published will use it. Publishing automatically supersedes the previously published version.
+- **Archived** — a version that is no longer active. Archived versions can be restored by duplicating them into a new draft.
+
+When a session starts it pins the GM version that is currently published. Publishing a new version afterwards does not affect that session — it will finish with the version it started with. This means you can safely iterate and publish improvements without disrupting conversations that are already underway.
+
+To experiment with a draft version without affecting live sessions, use the built-in test panel in the GM settings tab. It runs the GM in simulation mode against a turn you supply and shows the labels, directorial note, and recommended action — nothing is written to any session.
+
+## What the Game Master does NOT control
+
+- **Max's exact words** — the GM can only provide a directorial note; Max's AI decides how (and whether) to incorporate it. The GM cannot force a specific sentence.
+- **Hard session rules** — the minimum-turn gate for handoffs, the per-session handoff limit, video cooldown, and the session-end logic are all enforced deterministically. The GM's recommendation is an input to that logic, not an override.
+- **Character voice or persona** — those are set in the Characters panel and are not affected by the GM configuration.

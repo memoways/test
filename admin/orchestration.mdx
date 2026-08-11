@@ -1,0 +1,51 @@
+---
+title: "Configuring the Où est Ava ? Session Orchestration"
+sidebarTitle: "Orchestration"
+description: "Set session duration, choose which characters are active, and control whether the post-session questionnaire appears at the end of each session."
+---
+
+The Orchestration panel controls the overall shape of each session — how long it runs, which characters participants can reach, and whether the experience ends with a questionnaire or goes straight to a thank-you screen. Every new session reads these settings at the moment it starts, so you can adjust them between sessions without interrupting anything that is already underway.
+
+## Session duration
+
+The session timer is controlled by a single slider in the Orchestration panel. The default is **300 seconds (5 minutes)**. The timer drives the Game Master's end-recommendation logic, the minimum closure threshold, and the session-end screen, so changing this one value automatically recalibrates the whole session flow.
+
+Drag the slider to your target duration, then click **Save** in the Global Settings section. The next session that starts will use the new value.
+
+<Tip>
+  A duration of **180 seconds** is useful for rapid internal test sessions where you want to check audio, voice quality, or a new character opening line quickly. Set **600 seconds** when you want participants to have time to explore the narrative more deeply.
+</Tip>
+
+## Active characters
+
+The panel shows a toggle for each character the runtime currently supports.
+
+| Character | Status |
+|-----------|--------|
+| **Max** | Always on — he is the mandatory entry point for every session and cannot be disabled. |
+| **Emma** | Optional — enable her to allow the Game Master to offer a handoff after enough conversational turns. |
+| Ava | Not yet available. |
+| Léo | Not yet available. |
+
+Toggle Emma on or off, then click **Save** in the Active Characters section. Disabling Emma mid-deployment does not affect sessions that are already in progress — those sessions keep the character roster that was active when they started.
+
+## Questionnaire toggle
+
+When the questionnaire is **enabled**, the session ends with a structured questionnaire screen before the participant is thanked. When it is **disabled**, the end-of-session button leads directly to the thanks screen and no questionnaire data is collected.
+
+Turn the questionnaire off when running internal technical checks where you do not need participant responses — for example when testing a new Game Master configuration or verifying audio quality on a new device.
+
+## Handoff configuration
+
+When Emma is active, the Game Master may recommend that Max offer a handoff to Emma. The offer can only happen after a minimum number of turns have been exchanged (set in the Game Master settings, default: 4 turns), and only once per session. Max introduces the offer naturally in his own words — the participant can accept or decline.
+
+You control two things from Orchestration:
+
+- **Enable or disable Emma** — with Emma off, no handoff can ever be offered, regardless of what the Game Master recommends.
+- **Session duration** — because the minimum closure threshold is derived from session duration, a very short session may not leave enough time for a handoff to occur naturally.
+
+The per-session limit (one handoff maximum) and the minimum-turn gate are enforced deterministically by the runtime; the Game Master cannot bypass them.
+
+<Note>
+  Changes you make in the Orchestration panel apply to **new sessions only**. Sessions already in progress continue with the settings that were active when they started — adjusting the duration or toggling Emma will not affect a conversation that is currently underway.
+</Note>

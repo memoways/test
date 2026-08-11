@@ -1,0 +1,46 @@
+---
+title: "Opening the Où est Ava ? Admin Panel — Operator Access Guide"
+sidebarTitle: "Access"
+description: "How to open the Où est Ava ? admin panel, what your operator session covers, and a summary of every action you can take once inside."
+---
+
+The admin panel is protected by a password to prevent accidental access by test participants. It does not require an account — you only need the admin password. Once you enter it, you have full access to every operator control in the panel.
+
+## How to open the panel
+
+<Steps>
+  <Step title="Navigate to the admin URL">
+    Open your browser and go to `https://ava-proto1.lovable.app/admin`.
+  </Step>
+  <Step title="Enter the admin password">
+    Enter the admin password when prompted. Contact the project lead if you do not have it — the password is shared among all operators and is not tied to an individual account.
+  </Step>
+  <Step title="Start working">
+    The panel opens immediately. No account creation or sign-in flow is required.
+  </Step>
+</Steps>
+
+## About your admin session
+
+- Your admin session persists within the browser tab — you stay logged in as long as the tab remains open.
+- Closing the tab or clearing your browser cookies will require you to re-enter the password next time.
+- The admin password is shared among all operators. To obtain it, contact the project lead.
+
+## What you can do as an admin
+
+Once inside the panel, you can:
+
+- View and search all user sessions and their full conversation transcripts
+- Inspect individual conversation turns with complete pipeline detail — the memory state, retrieved knowledge chunks, assembled prompt, and the AI's raw output
+- Adjust AI model parameters, voice provider settings, and knowledge retrieval configuration
+- Synchronise editorial content from Notion to refresh the AI's knowledge base
+- Enable or disable the streaming avatar feature (HeyGen or Tavus) as an alternative to voice-only output
+- Monitor per-turn latency breakdowns and track token costs in real time
+
+<Warning>
+  Changes to LLM, TTS, or RAG settings take effect on the **next session** — they do not interrupt or alter conversations already in progress. If you need a running session to use updated settings, it must be started after you save your changes.
+</Warning>
+
+<Note>
+  The admin panel is for operators only. Test participants should use the main experience URL — `https://ava-proto1.lovable.app` — without the `/admin` path. Do not share the `/admin` URL or password with participants before or during a test session.
+</Note>

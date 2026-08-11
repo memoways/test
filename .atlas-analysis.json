@@ -1,0 +1,124 @@
+{
+  "projectType": "saas",
+  "projectName": "Où est Ava ?",
+  "projectDescription": "An interactive narrative experience where users take on a role in a fictional world and have a real-time voice conversation with AI-powered characters from the film \"Où est Ava ?\".",
+  "theme": "almond",
+  "primaryColor": "#fc5f11",
+  "lightColor": "#fb4762",
+  "darkColor": "#a667e7",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "The Experience",
+            "pages": [
+              "experience/overview",
+              "experience/your-role",
+              "experience/talking-to-max",
+              "experience/characters"
+            ]
+          },
+          {
+            "group": "Voice & Controls",
+            "pages": [
+              "voice/push-to-talk",
+              "voice/troubleshooting"
+            ]
+          },
+          {
+            "group": "After the Session",
+            "pages": [
+              "session/questionnaire",
+              "session/privacy"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Admin Guide",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "admin/overview",
+              "admin/access"
+            ]
+          },
+          {
+            "group": "Experience Settings",
+            "pages": [
+              "admin/orchestration",
+              "admin/characters",
+              "admin/game-master"
+            ]
+          },
+          {
+            "group": "AI & Voice",
+            "pages": [
+              "admin/llm-config",
+              "admin/tts-config",
+              "admin/stt-config",
+              "admin/rag-config"
+            ]
+          },
+          {
+            "group": "Observability",
+            "pages": [
+              "admin/sessions",
+              "admin/traces",
+              "admin/latency",
+              "admin/costs"
+            ]
+          },
+          {
+            "group": "Content Sync",
+            "pages": [
+              "admin/notion-sync",
+              "admin/streaming-avatar"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Real-time voice conversation (push-to-talk) with AI character Max",
+    "Free-form player role creation — define who you are in the story world",
+    "AI-generated role summary injected into the character's context",
+    "Game Master that evaluates each turn asynchronously for narrative guidance",
+    "RAG pipeline connecting Notion editorial content to character responses",
+    "Multi-provider TTS (ElevenLabs, Inworld, Hume AI) with per-provider metrics",
+    "Multi-model LLM routing via OpenRouter (Gemini, Claude, Grok, Llama, Qwen)",
+    "Streaming avatar output via HeyGen LiveAvatar or Tavus",
+    "Cinematic video triggers via Gumlet player",
+    "Session persistence with resume support",
+    "Admin dashboard with pipeline traces, latency analytics, and cost tracking",
+    "Post-session questionnaire synced to Notion"
+  ],
+  "publicApiSurface": [
+    "ExperiencePhase state machine: welcome → film_question → teaser → role_capture → role_summary → character_select → calling_max → conversation_max → end_session → questionnaire → thanks",
+    "Push-to-talk interaction model (press to speak, release to send)",
+    "UserRoleProfile JSON: { summary_for_user, summary_for_max, relationship_to_family, age, gender, proximity_level, intent }",
+    "POST /functions/v1/proxy-stt — Deepgram WebSocket STT proxy",
+    "POST /functions/v1/proxy-tts — ElevenLabs TTS proxy",
+    "POST /functions/v1/proxy-tts-inworld — Inworld TTS streaming proxy",
+    "POST /functions/v1/proxy-tts-hume — Hume AI TTS proxy",
+    "POST /functions/v1/proxy-llm — OpenRouter LLM proxy",
+    "POST /functions/v1/query-rag — pgvector semantic search with Voyage AI embeddings",
+    "POST /functions/v1/rewrite-query — LLM query rewriting before RAG",
+    "POST /functions/v1/summarize-session — session memory compression",
+    "POST /functions/v1/summarize-role — Gemini Flash role profile generation",
+    "POST /functions/v1/sync-notion — Notion → Supabase content sync",
+    "POST /functions/v1/sync-questionnaire — questionnaire → Notion sync",
+    "Admin panel at /admin (password-protected)"
+  ]
+}

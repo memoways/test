@@ -1,0 +1,94 @@
+---
+title: "Syncing Characters and Editorial Content from Notion"
+sidebarTitle: "Notion Sync"
+description: "Pull the latest characters, story events, and gameplay rules from Notion into the knowledge index — and rebuild the RAG profile to make them retrievable."
+---
+
+All editorial content for *Où est Ava ?* — character personalities, story events, knowledge chunks — lives in Notion and is synced into the experience's knowledge base. Running a sync pulls the latest content from Notion and updates the searchable knowledge index so Max can retrieve it during conversations.
+
+<Note>
+  The sync reads the Notion API but does not write to it — it is safe to run at any time without risk of modifying your Notion workspace. The only operation that writes back to Notion is the questionnaire sync, which is triggered separately after a participant completes the end-of-session questionnaire.
+</Note>
+
+<Warning>
+  Syncing without rebuilding the RAG embedding profile afterwards means Max's knowledge index is stale. New or edited Notion content will not be retrievable by Max until you rebuild the index. Always rebuild after syncing if you want the changes to take effect in the next session.
+</Warning>
+
+## What gets synced
+
+The sync pulls from four Notion databases:
+
+| Database | Entries | What it contains |
+|---|---|---|
+| **Characters** | 4 | Max, Emma, Ava, Léo — persona, backstory, personality rules, conversational constraints |
+| **Storyworld** | 38 | Locations, events, timeline, world-building facts |
+| **Gameplay** | Variable | Scenario rules and editorial guidelines |
+| **Videos** | Variable | Video trigger metadata and Gumlet IDs |
+
+Each entry from Notion is chunked into smaller knowledge fragments and stored with an embedding that allows Max to find relevant content at conversation time.
+
+## Running a sync
+
+<Steps>
+  <Step title="Open the Notion Sync panel">
+    Go to **Admin → Content Sync → Notion Sync**.
+  </Step>
+  <Step title="Start the sync">
+    Click **Sync now**. The panel shows a live progress report as each Notion database is processed.
+  </Step>
+  <Step title="Read the sync report">
+    Wait for the **Sync complete** confirmation. The report shows a row for each table:
+
+    - **Entries synced** — how many Notion pages were fetched
+    - **Chunks created** — how many knowledge fragments were generated from those pages
+    - **Token count** — the size of the new content in tokens
+    - **Errors** — if a table sync failed, the error is shown inline; the rest of the sync continues regardless
+
+    A chunk count of 0 for a character means no new content was found for that character. Check that the corresponding Notion page has content blocks (not just database properties) — empty pages produce no chunks.
+  </Step>
+  <Step title="Rebuild the RAG profile">
+    After the sync completes, the new content exists in the database but the embedding index has not yet been updated. Go to **Admin → Advanced Technical → RAG Config**, select the active profile, and click **Build and activate**. The rebuild runs in the background — the current index remains active until the new one is fully ready.
+  </Step>
+</Steps>
+
+## Reading the sync report
+
+The sync report uses a simple table layout — one row per Notion database table:
+
+| Column | What it means |
+|---|---|
+| Table name | Which Notion database was synced |
+| Entries synced | Number of Notion pages successfully fetched |
+| Chunks created | Number of knowledge fragments generated |
+| Prompt fields populated | Whether character prompt fields (persona, constraints, etc.) were filled |
+| Summary characters | Length of the text summarised into the knowledge base |
+
+If a row shows an error, the error message describes what failed (typically a Notion API permission issue or a malformed page). Fix the underlying Notion content or API key and re-run the sync — partial syncs are safe to repeat.
+
+## When to sync
+
+Run a Notion sync in these situations:
+
+- **After editing character content** in Notion — personality rules, backstory, conversational constraints
+- **After adding or editing story events** — new timeline entries, locations, world facts
+- **After changing gameplay rules** — scenario rules, editorial guidelines
+- **After adding new video entries** — new Gumlet IDs or trigger metadata
+- **Before a new test session cycle** — ensure Max has the latest editorial content before participants arrive
+
+You do not need to sync for changes to the admin configuration (LLM settings, voice settings, RAG parameters) — those take effect immediately without a Notion sync.
+
+## After syncing, rebuild the RAG index
+
+The sync alone does not make new content retrievable. You must rebuild the embedding index for changes to take effect:
+
+<Steps>
+  <Step title="Go to RAG Config">
+    Navigate to **Admin → Advanced Technical → RAG Config**.
+  </Step>
+  <Step title="Select the active profile">
+    The recommended live profile uses `voyage-4-large` for document indexing and `voyage-4-lite` for query matching. Confirm the active profile is the one you want to rebuild.
+  </Step>
+  <Step title="Build and activate">
+    Click **Build and activate**. The rebuild runs in parallel — the current index stays live until the new one is complete. The RAG Config dashboard shows the new profile's embedding models, document counts, and p50/p95 retrieval stats once it is active.
+  </Step>
+</Steps>
